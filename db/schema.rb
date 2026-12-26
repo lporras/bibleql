@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_17_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -86,6 +86,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_000001) do
     t.string "name", null: false
     t.bigint "translation_id", null: false
     t.datetime "updated_at", null: false
+    t.text "introduction_html"
     t.index ["book_id"], name: "index_book_names_on_book_id"
     t.index ["translation_id", "book_id"], name: "index_book_names_on_translation_id_and_book_id", unique: true
     t.index ["translation_id", "name"], name: "index_book_names_on_translation_id_and_name"
@@ -290,6 +291,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_000001) do
     t.datetime "updated_at", null: false
     t.integer "verse_number", null: false
     t.tsvector "text_search"
+    t.text "study_note_html"
     t.index ["book_id"], name: "index_verses_on_book_id"
     t.index ["embedding"], name: "index_verses_on_embedding", opclass: :vector_cosine_ops, using: :hnsw
     t.index ["text_search"], name: "index_verses_on_text_search", using: :gin

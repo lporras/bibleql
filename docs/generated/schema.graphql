@@ -113,8 +113,7 @@ Aggregate information about a word across a translation
 """
 type ConcordanceEntry {
   """
-  Normalized stem from the translation's text search dictionary. May look
-  garbled (e.g. 'misericordi') — use surfaceForms for display.
+  Normalized stem from the translation's text search dictionary. May look garbled (e.g. 'misericordi') — use surfaceForms for display.
   """
   lemma: String!
 
@@ -149,8 +148,7 @@ One entry in a translation's alphabetical word frequency index
 """
 type ConcordanceIndexEntry {
   """
-  Normalized stem from the translation's text search dictionary. May look
-  garbled (e.g. 'misericordi') — it is an index key, not a display form.
+  Normalized stem from the translation's text search dictionary. May look garbled (e.g. 'misericordi') — it is an index key, not a display form.
   """
   lemma: String!
 
@@ -250,6 +248,11 @@ type LocalizedBook {
   chapters: [Chapter!]!
 
   """
+  Publisher HTML. Sanitize before rendering.
+  """
+  introductionHtml: String
+
+  """
   Localized book name for the translation
   """
   name: String!
@@ -280,8 +283,7 @@ type Mutation {
   ): RegisterInstallationPayload
 
   """
-  Scaffolding placeholder, not part of the supported API. Always returns "Hello
-  World" and will be removed — do not depend on it.
+  Scaffolding placeholder, not part of the supported API. Always returns "Hello World" and will be removed — do not depend on it.
   """
   testField: String!
 }
@@ -297,9 +299,7 @@ interface Node {
 }
 
 """
-A downloadable SQLite package of one translation for offline use. Download
-`url`, verify `sha256`, gunzip, then open the file. See the offline packages
-documentation for its format.
+A downloadable SQLite package of one translation for offline use. Download `url`, verify `sha256`, gunzip, then open the file. See the offline packages documentation for its format.
 """
 type OfflinePackage {
   """
@@ -443,8 +443,7 @@ type Query {
   ): [Verse!]!
 
   """
-  Exhaustive, canonically-ordered occurrences of a word, with per-book/testament
-  aggregates and KWIC context. Unlike `search`, this never ranks or truncates by relevance.
+  Exhaustive, canonically-ordered occurrences of a word, with per-book/testament aggregates and KWIC context. Unlike `search`, this never ranks or truncates by relevance.
   """
   concordance(
     """
@@ -573,8 +572,7 @@ type Query {
     limit: Int = 25
 
     """
-    Text to match. Case-insensitive substring match — no stemming, so 'love'
-    will not match 'loved'. Use concordance for stemmed, exhaustive lookup.
+    Text to match. Case-insensitive substring match — no stemming, so 'love' will not match 'loved'. Use concordance for stemmed, exhaustive lookup.
     """
     query: String!
 
@@ -715,8 +713,7 @@ A verse matched by meaning rather than by wording, with its similarity score
 """
 type SemanticSearchResult {
   """
-  Cosine similarity to the query, from 0.0 to 1.0 — higher is closer in meaning.
-  Results are ordered by this value, descending.
+  Cosine similarity to the query, from 0.0 to 1.0 — higher is closer in meaning. Results are ordered by this value, descending.
   """
   similarity: Float!
 
@@ -851,8 +848,7 @@ type Verse {
   bookId: String!
 
   """
-  Book name localized to this translation (e.g. 'Juan' for Spanish). Falls back
-  to the canonical English name when the translation has no localized name.
+  Book name localized to this translation (e.g. 'Juan' for Spanish). Falls back to the canonical English name when the translation has no localized name.
   """
   bookName: String!
 
@@ -860,6 +856,11 @@ type Verse {
   Chapter number, starting at 1
   """
   chapter: Int!
+
+  """
+  Publisher HTML. Sanitize before rendering.
+  """
+  studyNoteHtml: String
 
   """
   The verse text as it appears in this translation

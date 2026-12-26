@@ -4,6 +4,7 @@ module Types
   class VerseType < Types::BaseObject
     description "A single verse in one translation"
 
+    field :study_note_html, String, null: true, description: "Publisher HTML. Sanitize before rendering."
     field :book_id, String, null: false,
       description: "Canonical three-letter book id (e.g. 'JHN', 'GEN'). Stable across every translation."
     field :book_name, String, null: false,

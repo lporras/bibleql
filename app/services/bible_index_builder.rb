@@ -2,7 +2,7 @@
 
 class BibleIndexBuilder
   ChapterData = Struct.new(:number, :verse_count, :translation_id, :book_id, keyword_init: true)
-  BookData = Struct.new(:book_id, :name, :testament, :position, :chapter_count, :chapters, keyword_init: true)
+  BookData = Struct.new(:book_id, :name, :introduction_html, :testament, :position, :chapter_count, :chapters, keyword_init: true)
 
   def initialize(translation:)
     @translation = translation
@@ -41,6 +41,7 @@ class BibleIndexBuilder
       BookData.new(
         book_id: book.book_id,
         name: localized_names[book.id]&.name || book.name,
+        introduction_html: localized_names[book.id]&.introduction_html,
         testament: book.testament,
         position: book.position,
         chapter_count: chapters.size,
