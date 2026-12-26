@@ -26,6 +26,16 @@ RSpec.describe "GraphQL offlinePackage field", type: :request do
     )
   end
 
+  it "serves the same download to default and explicit v1 clients" do
+    data = query('{ translation(identifier: "eng-web") {
+      original: offlinePackage { url sha256 schemaVersion }
+      explicit: offlinePackage(schemaVersion: 1) { url sha256 schemaVersion }
+    } }').fetch("data").fetch("translation")
+
+    expect(data["original"]).to eq(data["explicit"])
+    expect(data["explicit"]).to eq("url" => web_package.url, "sha256" => web_package.sha256, "schemaVersion" => 1)
+  end
+
   it "is null for a downloadable translation that has not been exported" do
     data = query('{ translation(identifier: "eng-kjv") { offlinePackage { url } } }')["data"]["translation"]
     expect(data["offlinePackage"]).to be_nil

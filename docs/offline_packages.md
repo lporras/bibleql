@@ -50,7 +50,36 @@ It never changes in place. A breaking change adds schema v2.
 | `verses` | `id`, `book_id` → `books.id`, `chapter`, `verse`, `text` | `id` is assigned in canonical order, so `ORDER BY id` is canonical order. Unique index on `(book_id, chapter, verse)` |
 | `verses_fts` | FTS5 over `verses.text` (external content, `content_rowid = id`) | Tokenizer `unicode61 remove_diacritics 2`: `espiritu` matches `espíritu` |
 
-Examples:
+### Optional study content in v1
+
+Translations with introductions or verse notes include two extra tables in the
+same SQLite file. The [study tables](../app/services/offline_packages/study.sql)
+use local IDs. Older downloads and translations without studies omit both tables.
+Keep requesting `offlinePackage(schemaVersion: 1)` or omit the argument.
+On each install or replacement, check for both tables before preparing the
+second query. If the check returns 0, continue reading chapters with the basic
+queries below and hide study controls. Never infer study availability from
+the translation identifier or `user_version`. Existing downloads remain usable
+and receive study material when the client installs the updated SHA-256.
+
+```sql
+SELECT count(*) = 2 FROM sqlite_master
+WHERE type = 'table' AND name IN ('book_introductions', 'verse_study_notes');
+
+SELECT v.text, i.introduction_html, n.study_note_html
+FROM verses v JOIN books b ON b.id = v.book_id
+LEFT JOIN book_introductions i ON i.book_id = b.id
+LEFT JOIN verse_study_notes n ON n.verse_id = v.id
+WHERE b.code = 'JHN' AND v.chapter = 3 AND v.verse = 16;
+```
+
+Missing entries return NULL. Sanitize HTML before display and keep commentary
+separate from Scripture. Full-text search still covers only verse text.
+Use the API's size fields to check available space before downloading.
+After deploying, regenerate NTBT once with `bundle exec rake "offline:export_one[spa-ntbt]"`
+or Generate in the admin panel. Changes to study material trigger a new digest.
+
+### Basic queries
 
 ```sql
 -- John 3:16
