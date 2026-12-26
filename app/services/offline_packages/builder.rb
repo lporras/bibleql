@@ -11,6 +11,7 @@ module OfflinePackages
     SCHEMA_VERSION = 1
     APPLICATION_ID = 0x42514C31
     SCHEMA_SQL = Rails.root.join("app/services/offline_packages/schema_v1.sql").read.freeze
+    STUDY_SQL = Rails.root.join("app/services/offline_packages/study.sql").read.freeze
 
     attr_reader :translation
 
@@ -28,6 +29,7 @@ module OfflinePackages
       FileUtils.rm_f(path)
       db = SQLite3::Database.new(path.to_s)
       db.execute_batch(SCHEMA_SQL)
+      db.execute_batch(STUDY_SQL) if study?
 
       db.transaction do
         insert_books(db)
@@ -47,12 +49,7 @@ module OfflinePackages
     # re-uploading. Covers everything written except exported_at. Fed one book at a
     # time so the whole Bible is never held in memory as one string.
     def source_digest
-      @source_digest ||= begin
-        digest = Digest::SHA256.new
-        digest << { schema: SCHEMA_VERSION, meta: translation_meta, books: book_rows }.to_json
-        each_book_of_verses { |rows| digest << rows.to_json }
-        digest.hexdigest
-      end
+      @source_digest ||= digest_verses
     end
 
     def verse_count
@@ -61,22 +58,50 @@ module OfflinePackages
 
     private
 
-    # Yields [position, chapter, verse, text] rows one book at a time, books in canonical
+    def digest_verses
+      digest = Digest::SHA256.new
+      digest << { schema: SCHEMA_VERSION, meta: translation_meta, books: book_rows }.to_json
+      digest << introductions.to_json if study?
+      each_book_of_verses do |rows|
+        digest << rows.to_json
+        yield rows if block_given?
+      end
+      digest.hexdigest
+    end
+
+    def study?
+      return @study if defined?(@study)
+
+      @study = introductions.any? || translation.verses.where.not(study_note_html: [ nil, "" ]).exists?
+    end
+
+    # Yields [position, chapter, verse, text, optional note] one book at a time, books in canonical
     # order. Loading a whole translation at once (~31k rows plus copies) pushed a 512 MB
     # instance over its memory limit; the largest book (Psalms) is ~2.5k rows.
     def each_book_of_verses
+      columns = %w[books.position verses.chapter verses.verse_number verses.text]
+      columns << "verses.study_note_html" if study?
       book_rows.each do |position, *|
         yield translation.verses
           .joins(:book)
           .where(books: { position: position })
           .order("verses.chapter", "verses.verse_number")
-          .pluck("books.position", "verses.chapter", "verses.verse_number", "verses.text")
+          .pluck(*columns)
       end
     end
 
-    # [position, code, localized name, testament, chapter count]
+    def books
+      @books ||= BibleIndexBuilder.new(translation: translation).call
+    end
+
+    def introductions
+      @introductions ||= books.filter_map do |book|
+        [ book.position, book.introduction_html ] if book.introduction_html.present?
+      end
+    end
+
     def book_rows
-      @book_rows ||= BibleIndexBuilder.new(translation: translation).call.map do |book|
+      @book_rows ||= books.map do |book|
         [ book.position, book.book_id, book.name, book.testament, book.chapter_count ]
       end
     end
@@ -94,15 +119,22 @@ module OfflinePackages
 
     def insert_books(db)
       insert_rows(db, "INSERT INTO books (id, code, name, testament, chapters) VALUES (?, ?, ?, ?, ?)", book_rows)
+      insert_rows(db, "INSERT INTO book_introductions (book_id, introduction_html) VALUES (?, ?)", introductions) if study?
     end
 
     def insert_verses(db)
       stmt = db.prepare("INSERT INTO verses (id, book_id, chapter, verse, text) VALUES (?, ?, ?, ?, ?)")
+      notes = db.prepare("INSERT INTO verse_study_notes (verse_id, study_note_html) VALUES (?, ?)") if study?
       id = 0
-      each_book_of_verses do |rows|
-        rows.each { |book, chapter, verse, text| stmt.execute(id += 1, book, chapter, verse, text) }
+      @source_digest = digest_verses do |rows|
+        rows.each do |book, chapter, verse, text, note|
+          stmt.execute(id += 1, book, chapter, verse, text)
+          notes.execute(id, note) if note.present?
+        end
       end
+      @verse_count = id
     ensure
+      notes&.close
       stmt&.close
     end
 
