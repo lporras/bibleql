@@ -381,3 +381,29 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute to th
 ## License
 
 This project is open source. Bible translations included via [open-bibles](https://github.com/seven1m/open-bibles) are Public Domain or Creative Commons licensed.
+
+### Nueva Traducción BibliaTodo (spa-ntbt)
+
+After migrations and `bundle exec rake bible:import` have populated the canonical books,
+download the [Spanish study JSON](https://cdn.bibliatodo.com/ntbt/estudio/NTBT-json.zip).
+Extract NTBT.json outside the repository and run
+`bundle exec rake "ntbt:import[/absolute/path/NTBT.json]"`.
+The importer expects schema 3 and updates matching references in place. It does
+not delete missing verses. Rebuild the concordance after updates with
+`bundle exec rake "concordance:index[spa-ntbt]"`.
+
+Credit [BibliaTodo Bible Society](https://www.bibliatodo.org/es/ntbt/) in your
+application credits and follow the [NTBT license](https://www.bibliatodo.org/es/license).
+Keep Scripture and its reference intact. Display editorial content separately.
+Sanitize publisher HTML before rendering. Omit the optional HTML fields for plain text.
+
+```graphql
+{
+  translation(identifier: "spa-ntbt") {
+    name note books { bookId name introductionHtml }
+  }
+  verse(translation: "spa-ntbt", book: "JHN", chapter: 3, verse: 16) {
+    text studyNoteHtml
+  }
+}
+```

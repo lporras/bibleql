@@ -250,6 +250,11 @@ type LocalizedBook {
   chapters: [Chapter!]!
 
   """
+  Publisher HTML. Sanitize before rendering.
+  """
+  introductionHtml: String
+
+  """
   Localized book name for the translation
   """
   name: String!
@@ -860,6 +865,11 @@ type Verse {
   Chapter number, starting at 1
   """
   chapter: Int!
+
+  """
+  Publisher HTML. Sanitize before rendering.
+  """
+  studyNoteHtml: String
 
   """
   The verse text as it appears in this translation
