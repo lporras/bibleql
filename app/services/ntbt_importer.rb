@@ -1,7 +1,21 @@
 # frozen_string_literal: true
 
+require "tmpdir"
+
 class NtbtImporter
+  STUDY_URL = "https://cdn.bibliatodo.com/ntbt/estudio/NTBT-json.zip"
   IDENTIFIER = "spa-ntbt"
+
+  def import_latest!
+    Dir.mktmpdir("ntbt-") do |dir|
+      archive = File.join(dir, "study.zip")
+      path = File.join(dir, "NTBT.json")
+      system("curl", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
+        "--max-time", "300", "--output", archive, STUDY_URL, exception: true)
+      system("unzip", "-p", archive, "NTBT.json", out: path, exception: true)
+      import!(path)
+    end
+  end
 
   def import!(path)
     data = JSON.parse(File.read(path))

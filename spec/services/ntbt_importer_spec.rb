@@ -32,6 +32,19 @@ RSpec.describe NtbtImporter do
     expect(result.dig("data", "translation", "books")).to eq([ { "name" => "Génesis", "introductionHtml" => "<p>Intro</p>" } ])
   end
 
+  it "removes the temporary download if the import fails" do
+    importer = described_class.new
+    directory = nil
+    allow(importer).to receive(:system).and_return(true)
+    allow(importer).to receive(:import!) do |path|
+      directory = File.dirname(path)
+      raise ArgumentError, "Invalid edition"
+    end
+
+    expect { importer.import_latest! }.to raise_error(ArgumentError, "Invalid edition")
+    expect(Dir.exist?(directory)).to be(false)
+  end
+
   it "rejects incomplete editions" do
     expect { run_import }.to raise_error(ArgumentError, /66 canonical/)
   end

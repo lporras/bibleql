@@ -385,7 +385,19 @@ This project is open source. Bible translations included via [open-bibles](https
 ### Nueva Traducción BibliaTodo (spa-ntbt)
 
 After migrations and `bundle exec rake bible:import` have populated the canonical books,
-download the [Spanish study JSON](https://cdn.bibliatodo.com/ntbt/estudio/NTBT-json.zip).
+run `bundle exec rake ntbt:sync` locally with curl and unzip installed.
+This downloads the study archive into a temporary directory, imports NTBT,
+removes the temporary files even on import failure and rebuilds its concordance.
+
+To target Render from your workstation, first deploy the migration. Set
+`RENDER_DATABASE_URL` in your shell to the external PostgreSQL URL for BibleQL
+with SSL enabled. Keep this secret out of Git. Scope the connection to this command.
+
+```sh
+RAILS_ENV=production DATABASE_URL="${RENDER_DATABASE_URL:?Set the Render external database URL}" bundle exec rake ntbt:sync
+```
+
+For a manual import without automatic indexing, download the [Spanish study JSON](https://cdn.bibliatodo.com/ntbt/estudio/NTBT-json.zip).
 Extract NTBT.json outside the repository and run
 `bundle exec rake "ntbt:import[/absolute/path/NTBT.json]"`.
 The importer expects schema 3 and updates matching references in place. It does

@@ -62,3 +62,7 @@
 
 # Node packages, wherever npm/yarn put them
 node_modules/
+
+# NTBT publisher downloads
+NTBT.json
+NTBT-*.zip
