@@ -15,6 +15,11 @@ ActiveAdmin.register_page "Dashboard" do
       end
     end
 
+    panel "Cross-references" do
+      link_to "Review pending descriptions (#{CrossReference.pending.count})",
+        admin_reference_reviews_path(scope: "pending")
+    end
+
     panel "API Keys Overview" do
       para "#{ApiKey.active.live.count} active live keys"
       para "#{ApiKey.active.test_env.count} active test keys"

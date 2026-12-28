@@ -1,0 +1,43 @@
+<% links.each do |link| %>
+  <div class="grid gap-2 mb-2">
+    <% inherited = link.source != @source %>
+    <% hidden = link.hidden || link.excluded_sources.include?(@source) %>
+    <% values = @selection.merge(lock_version: link.lock_version) %>
+    <div class="flex flex-wrap items-center gap-3">
+      <strong><%= message("categories.#{link.category}") %></strong>
+      <% unless inherited %>
+        <%= link_to message(:edit), admin_cross_references_path(@selection.merge(edit: link.id)) %>
+      <% end %>
+      <% unless inherited && link.hidden %>
+        <%= render "admin/cross_references/visibility", link: link, values: values, hidden: hidden %>
+      <% end %>
+      <% if inherited %>
+        <% book, chapter = link.source.split %>
+        <small><%= message(:inherited, passage: [CrossReferences::Passage::NAMES.fetch(@lang).fetch(book), chapter].compact.join(" ")) %></small>
+      <% end %>
+    </div>
+    <% unless !hidden && link.evidences.any? { |e| e.active && !e.hidden && CrossReferenceEvidence.datasets(@translation).include?(e.dataset) } %>
+      <small><%= message(:restricted) %></small>
+    <% end %>
+    <% link.labels.each do |label| %>
+      <p><%= label.locale.upcase %> · <%= label.description %> · <%= message(label.approved ? :approved : :draft) %>
+        <%= message(:exclusive) if label.ntbt_only %></p>
+    <% end %>
+    <details>
+      <summary class="cursor-pointer font-semibold"><%= message(:sources) %></summary>
+      <% sources = link.evidences.select(&:active) %>
+      <% sources.each do |evidence| %>
+        <div class="flex flex-wrap items-center gap-3">
+          <%= evidence.dataset == "ntbt" ? "NTBT" : "BibleQL" %> · <%= message("origins.#{evidence.origin}") %>
+          <%= evidence.hint %>
+          <% if !inherited && (sources.many? || evidence.hidden) %>
+            <%= render "admin/cross_references/visibility", link: link, values: values.merge(evidence: evidence.id), hidden: evidence.hidden %>
+          <% end %>
+        </div>
+      <% end %>
+      <% link.edits.sort_by(&:id).reverse_each do |edit| %>
+        <p><%= edit.created_at.to_fs(:short) %> · #<%= edit.admin_user_id %> · <%= message("changes.#{edit.action}") %> · <%= edit.details["reason"] %></p>
+      <% end %>
+    </details>
+  </div>
+<% end %>

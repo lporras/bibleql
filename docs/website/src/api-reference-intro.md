@@ -15,7 +15,7 @@ date. If a field appears here, it exists in production.
 
 ## How to read these pages
 
-- **Queries** — the 14 entry points. Each lists its arguments, defaults and return type.
+- **Queries** — the available entry points. Each lists its arguments, defaults and return type.
 - **Objects** — the shapes that come back. `Verse` and `Passage` cover most responses.
 - **Enums** and **Scalars** — the small set of constrained values, such as `Testament`.
 

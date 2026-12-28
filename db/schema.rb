@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -114,6 +114,56 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000001) do
     t.index ["translation_id", "lemma"], name: "index_concordance_word_index_on_lemma_pattern", opclass: { lemma: :text_pattern_ops }
     t.index ["translation_id", "lemma"], name: "index_concordance_word_index_on_translation_id_and_lemma", unique: true
     t.index ["translation_id"], name: "index_concordance_word_index_on_translation_id"
+  end
+
+  create_table "cross_reference_changes", force: :cascade do |t|
+    t.bigint "cross_reference_id", null: false
+    t.bigint "admin_user_id"
+    t.string "action", null: false
+    t.jsonb "details", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["admin_user_id"], name: "index_cross_reference_changes_on_admin_user_id"
+    t.index ["cross_reference_id"], name: "index_cross_reference_changes_on_cross_reference_id"
+  end
+
+  create_table "cross_reference_evidences", force: :cascade do |t|
+    t.bigint "cross_reference_id", null: false
+    t.string "origin", null: false
+    t.string "dataset", null: false
+    t.boolean "active", default: true, null: false
+    t.boolean "hidden", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "hint"
+    t.index ["cross_reference_id"], name: "index_cross_reference_evidences_on_cross_reference_id"
+    t.index ["dataset", "cross_reference_id", "origin"], name: "unique_reference_evidence", unique: true
+  end
+
+  create_table "cross_reference_labels", force: :cascade do |t|
+    t.bigint "cross_reference_id", null: false
+    t.string "locale", null: false
+    t.string "description", null: false
+    t.boolean "approved", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "ntbt_only", default: false, null: false
+    t.index ["cross_reference_id", "locale"], name: "index_cross_reference_labels_on_cross_reference_id_and_locale", unique: true
+    t.index ["cross_reference_id"], name: "index_cross_reference_labels_on_cross_reference_id"
+  end
+
+  create_table "cross_references", force: :cascade do |t|
+    t.string "source", null: false
+    t.string "target", null: false
+    t.string "category", default: "RELATED", null: false
+    t.boolean "hidden", default: false, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "excluded_sources", default: [], null: false, array: true
+    t.index ["source", "target"], name: "index_cross_references_on_source_and_target", unique: true
+    t.index ["target"], name: "index_cross_references_on_target"
+    t.check_constraint "source::text <> target::text"
   end
 
   create_table "installations", force: :cascade do |t|
@@ -305,6 +355,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000001) do
   add_foreign_key "book_names", "books"
   add_foreign_key "book_names", "translations"
   add_foreign_key "concordance_word_index", "translations"
+  add_foreign_key "cross_reference_changes", "admin_users", on_delete: :nullify
+  add_foreign_key "cross_reference_changes", "cross_references"
+  add_foreign_key "cross_reference_evidences", "cross_references"
+  add_foreign_key "cross_reference_labels", "cross_references"
   add_foreign_key "offline_packages", "translations"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

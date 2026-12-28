@@ -1,0 +1,14 @@
+<%= form_with url: admin_cross_references_path, method: :get, class: "formtastic flex flex-wrap items-center gap-4", data: { references_target: "picker" } do |f| %>
+  <%= hidden_field_tag :lang, @lang %>
+  <label><%= message(:edition) %><%= f.collection_select :edition, @translations, :identifier, :identifier, selected: @translation.identifier %></label>
+  <label><%= message(:source) %><%= f.text_field :source, value: @input, required: true, list: "books", autocomplete: "off", data: { action: "input->references#suggest" } %></label>
+  <%= f.submit message(:open) %>
+  <label><%= check_box_tag :include_book, "1", params[:include_book] == "1" %> <%= message(:include_book) %></label>
+<% end %>
+<datalist id="books" data-references-target="books">
+  <% CrossReferences::Passage::NAMES.values.flat_map(&:values).uniq.each do |name| %>
+    <option value="<%= name %>"></option>
+  <% end %>
+</datalist>
+<div role="status"><%= notice if request.headers["Turbo-Frame"] %></div>
+<% if @error %><p role="alert" class="text-red-800 dark:text-red-300"><%= @error %></p><% end %>

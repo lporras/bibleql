@@ -199,6 +199,116 @@ type ConcordancePageInfo {
 }
 
 """
+A related passage in the selected Bible, with matching sources combined.
+"""
+type CrossReference {
+  """
+  Relationship category such as RELATED or PARALLEL.
+  """
+  category: String!
+
+  """
+  Approved description in this locale, or null if unavailable.
+  """
+  helpText: String
+
+  """
+  Distinct editorial origins including study notes and introductions.
+  """
+  origins: [String!]!
+
+  """
+  Readable citation in the requested interface language.
+  """
+  reference: String!
+
+  """
+  Inclusive coordinates for opening the related passage.
+  """
+  target: CrossReferenceTarget!
+}
+
+"""
+The connection type for CrossReference.
+"""
+type CrossReferenceConnection {
+  """
+  A list of edges.
+  """
+  edges: [CrossReferenceEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [CrossReference]
+
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+}
+
+"""
+An edge in a connection.
+"""
+type CrossReferenceEdge {
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+
+  """
+  The item at the end of the edge.
+  """
+  node: CrossReference
+}
+
+"""
+Language for the citation and its description, independent of the Bible.
+"""
+enum CrossReferenceLocale {
+  """
+  English
+  """
+  EN
+
+  """
+  Spanish
+  """
+  ES
+}
+
+"""
+Canonical book code and inclusive bounds of a cross-reference.
+"""
+type CrossReferenceTarget {
+  """
+  Canonical book code such as ROM.
+  """
+  bookId: String!
+
+  """
+  Last chapter.
+  """
+  endChapter: Int!
+
+  """
+  Last verse in the last chapter.
+  """
+  endVerse: Int!
+
+  """
+  First chapter.
+  """
+  startChapter: Int!
+
+  """
+  First verse in the first chapter.
+  """
+  startVerse: Int!
+}
+
+"""
 An ISO 8601-encoded date
 """
 scalar ISO8601Date @specifiedBy(url: "https://tools.ietf.org/html/rfc3339")
@@ -336,6 +446,31 @@ type OfflinePackage {
   Number of verses in the package
   """
   verseCount: Int!
+}
+
+"""
+Information about pagination in a connection.
+"""
+type PageInfo {
+  """
+  When paginating forwards, the cursor to continue.
+  """
+  endCursor: String
+
+  """
+  When paginating forwards, are there more items?
+  """
+  hasNextPage: Boolean!
+
+  """
+  When paginating backwards, are there more items?
+  """
+  hasPreviousPage: Boolean!
+
+  """
+  When paginating backwards, the cursor to continue.
+  """
+  startCursor: String
 }
 
 """
@@ -501,6 +636,61 @@ type Query {
     """
     translation: String!
   ): [ConcordanceIndexEntry!]!
+
+  """
+  Related passages for Spanish Bibles. Omit chapter for book introductions, or verse for the entire chapter.
+  """
+  crossReferences(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
+
+    """
+    Canonical source book code such as GEN.
+    """
+    book: String!
+
+    """
+    Source chapter.
+    """
+    chapter: Int
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Merge book introduction citations with the requested chapter or verse.
+    """
+    includeBookIntroduction: Boolean = false
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Interface language. Does not switch translations.
+    """
+    locale: CrossReferenceLocale = ES
+
+    """
+    Bible identifier such as spa-ntbt.
+    """
+    translation: String!
+
+    """
+    Source verse. Requires chapter.
+    """
+    verse: Int
+  ): CrossReferenceConnection!
 
   """
   List all languages that have at least one translation
@@ -781,6 +971,11 @@ type Translation {
   When the concordance index was last built. Null means concordance queries will error until `rake concordance:index` runs.
   """
   concordanceIndexedAt: ISO8601DateTime
+
+  """
+  Whether this translation has access to a published cross-reference dataset. Individual passages may have no matches.
+  """
+  hasCrossReferences: Boolean!
 
   """
   Whether concordance queries apply linguistic stemming for this translation. When false, only exact word forms match.

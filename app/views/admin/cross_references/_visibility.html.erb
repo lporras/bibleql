@@ -1,0 +1,8 @@
+<% scope = values[:evidence] ? :source_only : (link.source == @source ? :reference : :verse_only) %>
+<% if hidden %>
+  <%= button_to message("#{scope}.restore"), restore_admin_cross_reference_path(link), class: "action-item-button", params: values %>
+<% else %>
+  <% target = CrossReferences::Passage.parse(link.target).reference(@lang) %>
+  <%= button_to message("#{scope}.hide"), admin_cross_reference_path(link), method: :delete, class: "action-item-button", params: values,
+    form: { data: { turbo_confirm: message("#{scope}.confirm", target: target) } } %>
+<% end %>

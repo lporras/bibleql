@@ -154,3 +154,7 @@ bundle exec rake offline:export_all
   of any translation that hasn't been re-exported recently. Old versions are small (about 3 MB
   each). If they ever need cleaning up, delete only the objects no `offline_packages.storage_key`
   references.
+
+## Related passages
+
+See [Cross-references](cross_references.md#offline-support) for the optional v1 table, detection query and grouping rules.

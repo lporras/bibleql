@@ -11,6 +11,7 @@ module OfflinePackages
     SCHEMA_VERSION = 1
     APPLICATION_ID = 0x42514C31
     SCHEMA_SQL = Rails.root.join("app/services/offline_packages/schema_v1.sql").read.freeze
+    REFERENCE_SQL = Rails.root.join("app/services/offline_packages/cross_references.sql").read.freeze
     STUDY_SQL = Rails.root.join("app/services/offline_packages/study.sql").read.freeze
 
     attr_reader :translation
@@ -49,7 +50,7 @@ module OfflinePackages
     # re-uploading. Covers everything written except exported_at. Fed one book at a
     # time so the whole Bible is never held in memory as one string.
     def source_digest
-      @source_digest ||= digest_verses
+      @source_digest ||= digest_content
     end
 
     def verse_count
@@ -58,13 +59,20 @@ module OfflinePackages
 
     private
 
-    def digest_verses
+    def digest_content(db = nil)
       digest = Digest::SHA256.new
       digest << { schema: SCHEMA_VERSION, meta: translation_meta, books: book_rows }.to_json
       digest << introductions.to_json if study?
       each_book_of_verses do |rows|
         digest << rows.to_json
         yield rows if block_given?
+      end
+      CrossReferences::Lookup.new(translation, offline: true).each_export_batch do |links|
+        digest << links.to_json
+        next unless db
+
+        db.execute_batch(REFERENCE_SQL)
+        insert_rows(db, "INSERT INTO cross_references VALUES (?, ?, ?, ?, ?, ?, ?)", links)
       end
       digest.hexdigest
     end
@@ -126,7 +134,7 @@ module OfflinePackages
       stmt = db.prepare("INSERT INTO verses (id, book_id, chapter, verse, text) VALUES (?, ?, ?, ?, ?)")
       notes = db.prepare("INSERT INTO verse_study_notes (verse_id, study_note_html) VALUES (?, ?)") if study?
       id = 0
-      @source_digest = digest_verses do |rows|
+      @source_digest = digest_content(db) do |rows|
         rows.each do |book, chapter, verse, text, note|
           stmt.execute(id += 1, book, chapter, verse, text)
           notes.execute(id, note) if note.present?

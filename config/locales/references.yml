@@ -1,0 +1,172 @@
+es:
+  references:
+    title: Referencias cruzadas
+    review_list: Ver todas las referencias
+    review:
+      all: Todas
+      pending: Pendientes de aprobación
+      approved: Aprobadas
+      undescribed: Sin descripción editorial
+      withdrawn: Retiradas
+      source: Origen
+      source_filter: Origen (ej. MAT 28:18)
+      target_filter: Destino (ej. DAN 7)
+      pending_label: Pendiente
+      hidden: Retirada
+      editor: Editar por versículo
+      actions: Acciones
+      open: Revisar
+      introduction: Introducción
+    restricted_target: Borra la descripción de NTBT o redacta una propia antes de cambiar el destino.
+    draft: Borrador
+    approved: Aprobada
+    exclusive: (solo NTBT)
+    note_context: Nota de estudio NTBT
+    suggestion: Descripción sugerida
+    use_suggestion: Usar sugerencia
+    review_suggestion: La sugerencia se guarda como borrador hasta que marques Publicar ES y guardes los cambios.
+    ntbt_only: Reservar la descripción en español para NTBT. Desmarca esta opción solo si redactaste un texto propio independiente.
+    manual: Confirmo una fuente propia e independiente de BibleQL para compartir este enlace.
+    source: Versículo de origen
+    edition: Vista previa
+    open: Consultar
+    include_book: Incluir introducción del libro
+    invalid: Revisa el libro, capítulo y versículos de la edición seleccionada.
+    self_link: El destino debe ser diferente del origen.
+    duplicate: Este destino ya existe. Edita o restaura la referencia existente.
+    stale: Otra persona modificó la referencia. Recarga y revisa los cambios antes de guardar.
+    saved: Cambios guardados.
+    empty: Importa una Biblia en español para comenzar.
+    add: Añadir referencia
+    edit: Editar
+    save: Guardar
+    target: Pasaje de destino
+    category: Categoría
+    approve: Publicar
+    cancel: Cancelar
+    reason: Motivo del cambio
+    destinations: Pasajes relacionados
+    relationship: Relación y acciones
+    sources: Fuentes e historial
+    inherited: "Heredada de %{passage}"
+    categories:
+      RELATED: Pasaje relacionado
+      PARALLEL: Pasaje paralelo
+      THEMATIC: Tema en común
+      QUOTATION: Cita bíblica
+    origins:
+      STUDY_CITATION: Cita en una nota de estudio
+      STUDY_RELATION: Relaciones bíblicas
+      EDITORIAL: Referencia editorial
+      MANUAL: Añadida manualmente
+      BOOK_INTRO: Introducción del libro
+      CHAPTER_INTRO: Introducción del capítulo
+    changes:
+      create: Creación
+      edit: Edición
+      replace: Sustitución
+      hide: Retiro
+      restore: Restauración
+    reference:
+      hide: Retirar referencia
+      restore: Restaurar referencia
+      confirm: ¿Retirar la referencia a %{target} de todas las ediciones donde se publica?
+    source_only:
+      hide: Desactivar fuente
+      restore: Activar fuente
+      confirm: ¿Desactivar esta fuente? La referencia a %{target} solo se mostrará donde haya otra fuente válida.
+    verse_only:
+      hide: Ocultar en este versículo
+      restore: Mostrar en este versículo
+      confirm: ¿Ocultar la referencia a %{target} solo en este versículo?
+    scope: Las relaciones manuales se comparten entre las Biblias en español compatibles. La edición seleccionada controla la vista previa.
+    none: Aún no hay referencias.
+    discard: ¿Descartar los cambios sin guardar?
+    restricted: Sin publicar en esta edición
+    invalid_form: Revisa la categoría y los textos de ayuda (máximo 250 caracteres).
+en:
+  references:
+    title: Cross-references
+    review_list: View all references
+    review:
+      all: All
+      pending: Pending approval
+      approved: Approved
+      undescribed: No editorial description
+      withdrawn: Withdrawn
+      source: Source
+      source_filter: Source (e.g. MAT 28:18)
+      target_filter: Target (e.g. DAN 7)
+      pending_label: Pending
+      hidden: Withdrawn
+      editor: Edit by verse
+      actions: Actions
+      open: Review
+      introduction: Introduction
+    restricted_target: Remove the NTBT caption or write your own before changing the target.
+    draft: Draft
+    approved: Approved
+    exclusive: (NTBT only)
+    note_context: NTBT study note
+    suggestion: Suggested description
+    use_suggestion: Use suggestion
+    review_suggestion: The suggestion stays in draft until you select Publish ES and save.
+    ntbt_only: Restrict the Spanish description to NTBT. Clear this only for independently written text.
+    manual: I confirm an independent BibleQL source for sharing this link.
+    source: Source verse
+    edition: Preview edition
+    open: Look up
+    include_book: Include book introduction
+    invalid: Check the book, chapter and verses in the selected edition.
+    self_link: The target must differ from the source.
+    duplicate: This target already exists. Edit or restore the existing link.
+    stale: Someone else changed this reference. Reload and review before saving.
+    saved: Changes saved.
+    empty: Import a Spanish Bible first.
+    add: Add reference
+    edit: Edit
+    save: Save
+    target: Target passage
+    category: Category
+    approve: Publish
+    cancel: Cancel
+    reason: Reason for change
+    destinations: Related passages
+    relationship: Relationship and actions
+    sources: Sources and history
+    inherited: "Inherited from %{passage}"
+    categories:
+      RELATED: Related passage
+      PARALLEL: Parallel passage
+      THEMATIC: Shared theme
+      QUOTATION: Biblical quotation
+    origins:
+      STUDY_CITATION: Citation in a study note
+      STUDY_RELATION: Biblical connections
+      EDITORIAL: Editorial reference
+      MANUAL: Added manually
+      BOOK_INTRO: Book introduction
+      CHAPTER_INTRO: Chapter introduction
+    changes:
+      create: Created
+      edit: Edited
+      replace: Replaced
+      hide: Withdrawn
+      restore: Restored
+    reference:
+      hide: Withdraw reference
+      restore: Restore reference
+      confirm: Withdraw the reference to %{target} from all editions where it is published?
+    source_only:
+      hide: Disable source
+      restore: Enable source
+      confirm: Disable this source? The reference to %{target} will only appear where another valid source exists.
+    verse_only:
+      hide: Hide for this verse
+      restore: Show for this verse
+      confirm: Hide the reference to %{target} for this verse only?
+    scope: Manual links are shared across compatible Spanish Bibles. The selected edition controls the preview.
+    none: No references yet.
+    discard: Discard unsaved changes?
+    restricted: Unpublished in this edition
+    invalid_form: Check the category and help texts (250 characters maximum).

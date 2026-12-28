@@ -1,0 +1,41 @@
+---
+id: cross-references
+title: Referencias cruzadas
+description: Consulta pasajes relacionados en Biblias en español con ayudas en español o inglés.
+---
+
+import ApiExample from "@site/src/components/ApiExample";
+
+# Referencias cruzadas
+
+Usa [crossReferences](/api-reference/queries/cross-references) en el endpoint GraphQL habitual.
+Consulta `translations { identifier hasCrossReferences }` para conocer la disponibilidad.
+Esta primera versión cubre Biblias en español. Elige la Biblia con `translation`
+y el idioma de la cita y la ayuda con `locale` (ES por defecto o EN).
+
+<ApiExample op="crossReferences" />
+
+Ejemplo de desarrollo con la relación bilingüe de prueba y la importación de NTBT.
+Los resultados dependen de los permisos y de las ediciones publicadas.
+
+```json
+{"data":{"crossReferences":{"nodes":[{
+  "reference":"Romanos 4:1–5","helpText":"Abraham y la justicia por la fe",
+  "origins":["MANUAL","STUDY_CITATION"],
+  "target":{"bookId":"ROM","startChapter":4,"startVerse":1,"endChapter":4,"endVerse":5}
+}],"pageInfo":{"hasNextPage":false}}}}
+```
+
+Abre el destino en la Biblia seleccionada usando las coordenadas inclusivas de `target`.
+Muestra `reference` como texto de la cita. Si falta la ayuda, recibirás `helpText: null`.
+El campo `category` indica el tipo de relación. Cada destino aparece una vez
+con todas sus procedencias visibles en `origins`, incluidas las referencias editoriales
+y las citas de estudio. Una consulta sin resultados devuelve `nodes: []`.
+
+Omite `verse` para consultar el capítulo completo. Omite ambos números para consultar
+la introducción del libro. Usa `includeBookIntroduction: true` para incorporarla a una selección.
+Solicita `pageInfo { hasNextPage endCursor }` y pasa el cursor a `after` para continuar.
+El tamaño predeterminado es de 20 resultados por página, con un máximo de 50.
+
+Los [paquetes offline](/guides/offline-packages) v1 pueden incluir la tabla opcional
+`cross_references`. Comprueba su existencia antes de consultarla en archivos anteriores.

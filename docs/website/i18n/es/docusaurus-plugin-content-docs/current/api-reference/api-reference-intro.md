@@ -16,7 +16,7 @@ campo aparece aquí, existe en producción.
 
 ## Cómo leer estas páginas
 
-- **Queries** — los 14 puntos de entrada. Cada uno lista sus argumentos, valores por defecto y
+- **Queries** — los puntos de entrada disponibles. Cada uno lista sus argumentos, valores por defecto y
   tipo de retorno.
 - **Objetos** — las formas que se devuelven. `Verse` y `Passage` cubren la mayoría de las
   respuestas.

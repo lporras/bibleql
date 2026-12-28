@@ -273,3 +273,8 @@ ActiveAdmin.setup do |config|
   #
   # config.order_clause = MyOrderClause
 end
+
+ActiveAdmin.importmap.pin "@hotwired/turbo-rails", to: "turbo.min.js", preload: false
+ActiveAdmin.importmap.pin "@hotwired/stimulus", to: "stimulus.min.js", preload: false
+ActiveAdmin.importmap.pin "controllers/references_controller", preload: false
+ActiveAdmin.importmap.pin "reference_editor", preload: false

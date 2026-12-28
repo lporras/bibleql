@@ -20,6 +20,26 @@ module Types
       ids.map { |id| context.schema.object_from_id(id, context) }
     end
 
+    field :cross_references, Types::CrossReferenceType.connection_type, null: false,
+      default_page_size: 20, max_page_size: 50,
+      description: "Related passages for Spanish Bibles. Omit chapter for book introductions, or verse for the entire chapter." do
+      argument :translation, String, required: true, description: "Bible identifier such as spa-ntbt."
+      argument :book, String, required: true, description: "Canonical source book code such as GEN."
+      argument :chapter, Integer, required: false, description: "Source chapter."
+      argument :verse, Integer, required: false, description: "Source verse. Requires chapter."
+      argument :include_book_introduction, Boolean, required: false, default_value: false,
+        description: "Merge book introduction citations with the requested chapter or verse."
+      argument :locale, Types::CrossReferenceLocaleType, required: false, default_value: "es",
+        description: "Interface language. Does not switch translations."
+    end
+
+    def cross_references(translation:, **options)
+      bible = Translation.find_by!(identifier: translation)
+      CrossReferences::Lookup.new(bible).call(**options.compact)
+    rescue ArgumentError => error
+      raise GraphQL::ExecutionError, error.message
+    end
+
     field :translations, [ Types::TranslationType ], null: false,
       description: "List all available Bible translations"
     def translations
