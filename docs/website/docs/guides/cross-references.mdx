@@ -1,0 +1,41 @@
+---
+id: cross-references
+title: Cross-references
+description: Find related passages in Spanish Bibles with Spanish or English captions.
+---
+
+import ApiExample from "@site/src/components/ApiExample";
+
+# Cross-references
+
+Use [crossReferences](/api-reference/queries/cross-references) on the existing GraphQL endpoint.
+Check `translations { identifier hasCrossReferences }` for dataset availability.
+The first release covers Spanish Bibles. Choose a Bible with `translation`.
+Choose the citation and help language separately with `locale` (ES by default, or EN).
+
+<ApiExample op="crossReferences" />
+
+Example from the development dataset with the bilingual demo and the NTBT import.
+Individual results depend on publication permissions and editorial changes.
+
+```json
+{"data":{"crossReferences":{"nodes":[{
+  "reference":"Romans 4:1–5","helpText":"Abraham and righteousness by faith",
+  "origins":["MANUAL","STUDY_CITATION"],
+  "target":{"bookId":"ROM","startChapter":4,"startVerse":1,"endChapter":4,"endVerse":5}
+}],"pageInfo":{"hasNextPage":false}}}}
+```
+
+Use the inclusive `target` coordinates to open the passage in the selected Bible.
+Use `reference` for display. A missing caption returns `helpText: null`.
+The `category` field describes the relationship. Identical destinations appear once,
+with all visible sources in `origins`, including editorial links and study citations.
+Empty results return `nodes: []`.
+
+Omit `verse` for the whole chapter. Omit both numbers to request book introductions.
+Set `includeBookIntroduction: true` to merge those links with a narrower selection.
+Request `pageInfo { hasNextPage endCursor }` and pass the cursor as `after` to continue.
+The default page size is 20, up to 50.
+
+[Offline packages](/guides/offline-packages) may include the optional v1
+`cross_references` table. Check for it before querying older files.

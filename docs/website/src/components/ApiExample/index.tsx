@@ -106,6 +106,7 @@ export default function ApiExample({
   }
 
   const values: Record<string, string> = {
+    referenceLocale: locale.toUpperCase(),
     ...EXAMPLES[locale],
     ...(translation ? { translation } : {}),
   };

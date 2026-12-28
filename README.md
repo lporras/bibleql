@@ -11,6 +11,7 @@ A GraphQL API for querying Bible verses and passages across multiple translation
 
 - **40+ Bible translations** in 30+ languages — public domain / freely licensed from [open-bibles](https://github.com/seven1m/open-bibles), plus extras from [Bible List](https://biblelist.netlify.app/). Query `translations` or `languages` for the current figures.
 - **Flexible passage lookup** — single verses, ranges, multi-ranges (e.g., `"Matthew 25:31-33,46"`)
+- [Cross-references](docs/cross_references.md) for Spanish Bibles, with bilingual captions and an optional offline v1 table.
 - **Localized book names** — query using book names in the translation's language (e.g., `"Mateo 28:18-20"` for Spanish)
 - **Full-text search** across verses
 - **Semantic search** — find verses by meaning using AI embeddings (pgvector + RubyLLM), currently available for spa-rv1909

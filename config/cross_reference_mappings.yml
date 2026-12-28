@@ -1,0 +1,6 @@
+# Reviewed exceptions to matching by identical verse numbers. Canonical key
+# on the left, local key on the right. Use null for a known missing passage.
+# Example (illustrative coordinates only)
+# spa-example:
+#   "GEN 1:1": "GEN 1:2"
+{}

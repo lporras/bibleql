@@ -38,6 +38,17 @@ export interface Example {
 }
 
 const examples: Record<string, Example> = {
+  crossReferences: {
+    graphql: `query {
+  crossReferences(translation: "spa-ntbt", book: "GEN", chapter: 26, verse: 5, locale: {{referenceLocale}}, first: 1) {
+    nodes { reference helpText origins target { bookId startChapter startVerse endChapter endVerse } }
+    pageInfo { hasNextPage }
+  }
+}`,
+    ruby: null,
+    node: null,
+    python: null,
+  },
   passage: {
     graphql: `query {
   passage(translation: "{{translation}}", reference: "{{reference}}") {

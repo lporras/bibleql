@@ -1,0 +1,107 @@
+<% content_for :head do %>
+  <title><%= message(:title) %> · BibleQL</title>
+  <%= stylesheet_link_tag "references" %>
+<% end %>
+<%= turbo_frame_tag "references", class: "xref", data: { turbo_action: "advance" } do %>
+  <div data-controller="references" lang="<%= @lang %>"
+       data-references-preview-value="<%= preview_admin_cross_references_path %>"
+       data-references-suggestions-value="<%= suggestions_admin_cross_references_path %>"
+       data-references-discard-value="<%= message(:discard) %>">
+  <header>
+    <%= link_to "← BibleQL Admin", admin_root_path, target: "_top" %>
+    <%= link_to @lang == "es" ? "English" : "Español", admin_cross_references_path((@selection || {}).merge(lang: @lang == "es" ? "en" : "es")) %>
+  </header>
+  <h1><%= message(:title) %></h1>
+  <%= form_with url: admin_cross_references_path, method: :get, class: "picker", data: { references_target: "picker" } do |f| %>
+    <%= hidden_field_tag :lang, @lang %>
+    <label><%= message(:edition) %><%= f.collection_select :edition, @translations, :identifier, :identifier, selected: @translation.identifier %></label>
+    <label><%= message(:source) %><%= f.text_field :source, value: @input, required: true, list: "books", autocomplete: "off", data: { action: "input->references#suggest" } %></label>
+    <%= f.submit message(:open) %>
+    <label><%= check_box_tag :include_book, "1", params[:include_book] == "1" %> <%= message(:include_book) %></label>
+  <% end %>
+  <datalist id="books" data-references-target="books">
+    <% CrossReferences::Passage::NAMES.values.flat_map(&:values).uniq.each do |name| %>
+      <option value="<%= name %>"></option>
+    <% end %>
+  </datalist>
+  <div role="status"><%= notice %></div>
+  <% if @error %><p role="alert"><%= @error %></p><% end %>
+  <% if @passage %>
+    <article>
+      <strong><%= @passage.reference(@lang) %></strong>
+      <p><%= @text %></p>
+    </article>
+    <p><%= message(:scope) %></p>
+    <details class="editor" <%= "open" if @editing || @submitted || @groups.empty? %>>
+      <summary>＋ <%= message(@editing ? :edit : :add) %></summary>
+      <%= form_with url: @editing ? admin_cross_reference_path(@editing) : admin_cross_references_path,
+          method: @editing ? :patch : :post, data: { references_target: "editor", action: "input->references#dirty" } do |f| %>
+        <% @selection.each do |key, value| %><%= hidden_field_tag key, value %><% end %>
+        <%= hidden_field_tag :lock_version, @submitted ? params[:lock_version] : @editing&.lock_version %>
+        <label><%= message(:target) %>
+          <%= f.text_field :target, required: true, maxlength: 90, placeholder: "Romanos 4:1-5", list: "books", autocomplete: "off",
+            value: @submitted ? params[:target] : @editing&.target,
+            data: { references_target: "citation", action: "input->references#suggest input->references#preview" } %>
+        </label>
+        <output data-references-target="preview" aria-live="polite"></output>
+        <label><%= message(:category) %><%= f.select :category, CrossReference::CATEGORIES, selected: @submitted ? params[:category] : @editing&.category %></label>
+        <% %w[es en].each do |locale| %>
+          <% label = @editing&.labels&.find { |item| item.locale == locale } %>
+          <div class="picker">
+            <label><%= locale == "es" ? "Descripción" : "Description" %>
+              <%= f.text_field locale, maxlength: 250, value: @submitted ? params[locale] : label&.description %>
+            </label>
+            <label><%= check_box_tag "approve_#{locale}", "1", @submitted ? params["approve_#{locale}"] == "1" : label&.approved %> <%= message(:approve) %> <%= locale.upcase %></label>
+          </div>
+        <% end %>
+        <% if @editing && @editing.evidences.none? { |e| e.dataset == "bibleql" } %>
+          <label><%= check_box_tag :manual, "1" %> <%= message(:manual) %></label>
+        <% end %>
+        <%= f.text_field :reason, placeholder: message(:reason), value: params[:reason], maxlength: 300 %>
+        <%= f.submit message(:save) %>
+        <%= link_to message(:cancel), admin_cross_references_path(@selection), data: { action: "references#cancel" } %>
+      <% end %>
+    </details>
+    <h2><%= message(:title) %> · <%= @groups.size %></h2>
+    <% if @groups.empty? %><p><%= message(:none) %></p><% end %>
+    <% @groups.each do |key, links| %>
+      <article>
+        <strong><%= CrossReferences::Passage.parse(key).reference(@lang) %></strong>
+        <% links.each do |link| %>
+          <% inherited = link.source != @source %>
+          <% hidden = link.hidden || link.excluded_sources.include?(@source) %>
+          <% values = @selection.merge(lock_version: link.lock_version) %>
+          <div class="picker">
+            <span><%= link.source %> · <%= link.category %></span>
+            <% unless inherited %>
+              <%= link_to message(:edit), admin_cross_references_path(@selection.merge(edit: link.id)) %>
+            <% end %>
+            <% unless inherited && link.hidden %>
+              <%= render "visibility", link: link, values: values, hidden: hidden %>
+            <% end %>
+            <% if inherited %><small><%= message(:inherited) %></small><% end %>
+          </div>
+          <% unless !hidden && link.evidences.any? { |e| e.active && !e.hidden && CrossReferenceEvidence.datasets(@translation).include?(e.dataset) } %>
+            <small><%= message(:restricted) %></small>
+          <% end %>
+          <% link.labels.each do |label| %><p><%= label.locale.upcase %> · <%= label.description %> <%= "✓" if label.approved %></p><% end %>
+          <details>
+            <summary><%= message(:sources) %></summary>
+            <% link.evidences.select(&:active).each do |evidence| %>
+              <div class="picker">
+                <%= evidence.dataset %> · <%= evidence.origin %> <%= evidence.hint %>
+                <% unless inherited %>
+                  <%= render "visibility", link: link, values: values.merge(evidence: evidence.id), hidden: evidence.hidden %>
+                <% end %>
+              </div>
+            <% end %>
+            <% link.edits.sort_by(&:id).reverse_each do |edit| %>
+              <p><%= edit.created_at.to_fs(:short) %> · #<%= edit.admin_user_id %> · <%= edit.action %> · <%= edit.details["reason"] %></p>
+            <% end %>
+          </details>
+        <% end %>
+      </article>
+    <% end %>
+  <% end %>
+  </div>
+<% end %>

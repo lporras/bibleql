@@ -32,6 +32,7 @@ const sidebars: SidebarsConfig = {
         "guides/localized-book-names",
         "guides/search",
         "guides/semantic-search",
+        "guides/cross-references",
         "guides/concordance",
         "guides/verse-of-the-day",
         "guides/bible-index",

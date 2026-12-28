@@ -207,6 +207,11 @@ ActiveAdmin.setup do |config|
   #     end
   #   end
 
+  config.namespace :admin do |admin|
+    admin.build_menu :default do |menu|
+      menu.add label: "Cross-references", url: "/admin/cross_references", priority: 4
+    end
+  end
   # == Download Links
   #
   # You can disable download links on resource listing pages,

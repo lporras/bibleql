@@ -1,0 +1,64 @@
+es:
+  references:
+    title: Referencias cruzadas
+    manual: Confirmo una fuente propia e independiente de BibleQL para compartir este enlace.
+    source: Versículo de origen
+    edition: Vista previa
+    open: Consultar
+    include_book: Incluir introducción del libro
+    invalid: Revisa el libro, capítulo y versículos de la edición seleccionada.
+    self_link: El destino debe ser diferente del origen.
+    duplicate: Este destino ya existe. Edita o restaura la referencia existente.
+    stale: Otra persona modificó la referencia. Recarga y revisa los cambios antes de guardar.
+    saved: Cambios guardados.
+    empty: Importa una Biblia en español para comenzar.
+    add: Añadir referencia
+    edit: Editar
+    save: Guardar
+    target: Pasaje de destino
+    category: Categoría
+    approve: Publicar
+    cancel: Cancelar
+    reason: Motivo del cambio
+    confirm: ¿Retirar esta referencia de las ediciones donde se publica?
+    hide: Retirar
+    restore: Restaurar
+    sources: Procedencias e historial
+    inherited: Solo en este versículo
+    scope: Las relaciones manuales se comparten entre las Biblias en español compatibles. La edición seleccionada controla la vista previa.
+    none: Aún no hay referencias.
+    discard: ¿Descartar los cambios sin guardar?
+    restricted: Sin publicar en esta edición
+    invalid_form: Revisa la categoría y los textos de ayuda (máximo 250 caracteres).
+en:
+  references:
+    title: Cross-references
+    manual: I confirm an independent BibleQL source for sharing this link.
+    source: Source verse
+    edition: Preview edition
+    open: Look up
+    include_book: Include book introduction
+    invalid: Check the book, chapter and verses in the selected edition.
+    self_link: The target must differ from the source.
+    duplicate: This target already exists. Edit or restore the existing link.
+    stale: Someone else changed this reference. Reload and review before saving.
+    saved: Changes saved.
+    empty: Import a Spanish Bible first.
+    add: Add reference
+    edit: Edit
+    save: Save
+    target: Target passage
+    category: Category
+    approve: Publish
+    cancel: Cancel
+    reason: Reason for change
+    confirm: Withdraw this reference from the editions where it is published?
+    hide: Withdraw
+    restore: Restore
+    sources: Sources and history
+    inherited: Only for this verse
+    scope: Manual links are shared across compatible Spanish Bibles. The selected edition controls the preview.
+    none: No references yet.
+    discard: Discard unsaved changes?
+    restricted: Unpublished in this edition
+    invalid_form: Check the category and help texts (250 characters maximum).

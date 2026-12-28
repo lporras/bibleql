@@ -29,6 +29,13 @@ module Types
         description: "Highest package format version the client understands"
     end
 
+    field :has_cross_references, Boolean, null: false,
+      description: "Whether this translation has access to a published cross-reference dataset. Individual passages may have no matches."
+
+    def has_cross_references
+      dataloader.with(Sources::ReferenceCoverageSource).load(object)
+    end
+
     def books
       BibleIndexBuilder.new(translation: object).call
     end

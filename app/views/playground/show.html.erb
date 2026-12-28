@@ -36,6 +36,19 @@
 # Pick which one to run from the dropdown on the \u25b6 execute button, or click
 # the \u25b6 in the gutter next to the operation you want.
 
+query CrossReferences {
+  crossReferences(translation: "spa-ntbt", book: "GEN", chapter: 26, verse: 5, locale: ES, first: 10) {
+    nodes {
+      reference
+      helpText
+      origins
+      category
+      target { bookId startChapter startVerse endChapter endVerse }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+
 query LookupPassage {
   passage(translation: "eng-web", reference: "John 3:16") {
     reference
