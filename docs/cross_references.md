@@ -105,7 +105,17 @@ files cannot be recalled. See the [publisher terms](https://www.bibliatodo.org/e
 
 ## Managing cross-references
 
-Sign into ActiveAdmin and open [Cross-references](http://localhost:3000/admin/cross_references).
+Sign into ActiveAdmin and open [Cross-references](http://localhost:3000/admin/reference_reviews).
+The dashboard links directly to [Pending approval](http://localhost:3000/admin/reference_reviews?scope=pending).
+Each row counts once, even if both Spanish and English captions need review.
+A reference is approved when it has at least one saved caption and all saved
+captions are approved. Missing translations, publisher hints and unsaved suggestions
+do not count as drafts. Withdrawal is independent of caption approval.
+
+Filter source or target by USFM coordinates such as `MAT 28:18`. Choose **Review**
+to edit a verse link, or **Edit by verse** to open the
+[verse editor](http://localhost:3000/admin/cross_references). Book and chapter
+introductions appear in the index for context and are read-only there.
 Use the ES/EN switch, select a preview edition, type a source verse and choose Look up.
 Choose Add reference and type a full range. Preview displays up to ten verses.
 Approve each caption independently to publish it. Only assert an independent BibleQL

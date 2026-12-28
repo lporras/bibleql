@@ -1,6 +1,22 @@
 es:
   references:
     title: Referencias cruzadas
+    review_list: Ver todas las referencias
+    review:
+      all: Todas
+      pending: Pendientes de aprobación
+      approved: Aprobadas
+      undescribed: Sin descripción editorial
+      withdrawn: Retiradas
+      source: Origen
+      source_filter: Origen (ej. MAT 28:18)
+      target_filter: Destino (ej. DAN 7)
+      pending_label: Pendiente
+      hidden: Retirada
+      editor: Editar por versículo
+      actions: Acciones
+      open: Revisar
+      introduction: Introducción
     restricted_target: Borra la descripción de NTBT o redacta una propia antes de cambiar el destino.
     draft: Borrador
     approved: Aprobada
@@ -71,6 +87,22 @@ es:
 en:
   references:
     title: Cross-references
+    review_list: View all references
+    review:
+      all: All
+      pending: Pending approval
+      approved: Approved
+      undescribed: No editorial description
+      withdrawn: Withdrawn
+      source: Source
+      source_filter: Source (e.g. MAT 28:18)
+      target_filter: Target (e.g. DAN 7)
+      pending_label: Pending
+      hidden: Withdrawn
+      editor: Edit by verse
+      actions: Actions
+      open: Review
+      introduction: Introduction
     restricted_target: Remove the NTBT caption or write your own before changing the target.
     draft: Draft
     approved: Approved

@@ -64,7 +64,8 @@ RSpec.describe "Cross-reference administration", type: :request do
     row = CrossReference.create!(source: "GEN 1:1", target: "GEN 1:2")
     row.evidences.create!(origin: "STUDY_CITATION", dataset: "ntbt")
     get admin_cross_references_path, params: selection
-    assert_select "#main-menu a[href=?]", admin_cross_references_path, count: 1
+    assert_select "#main-menu a[href=?]", admin_reference_reviews_path, count: 1
+    assert_select "#main-menu a[href=?]", admin_cross_references_path, count: 0
     assert_select "table.data-table button", text: "Retirar referencia", count: 1
     assert_select "table.data-table button", count: 1
     assert_select "table.data-table", text: /NTBT · Cita en una nota de estudio/
