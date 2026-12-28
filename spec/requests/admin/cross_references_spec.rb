@@ -59,6 +59,23 @@ RSpec.describe "Cross-reference administration", type: :request do
     expect(response.parsed_body).to eq("1" => [ 1, 2, 3 ])
   end
 
+  it "shows one menu entry and distinguishes the link from its sources" do
+    sign_in admin
+    row = CrossReference.create!(source: "GEN 1:1", target: "GEN 1:2")
+    row.evidences.create!(origin: "STUDY_CITATION", dataset: "ntbt")
+    get admin_cross_references_path, params: selection
+    assert_select "#main-menu a[href=?]", admin_cross_references_path, count: 1
+    assert_select "table.data-table button", text: "Retirar referencia", count: 1
+    assert_select "table.data-table button", count: 1
+    assert_select "table.data-table", text: /NTBT · Cita en una nota de estudio/
+    assert_select "table.data-table", text: /Pasaje relacionado/
+
+    row.evidences.create!(origin: "MANUAL", dataset: "bibleql")
+    get admin_cross_references_path, params: selection.merge(lang: "en")
+    assert_select "table.data-table button", text: "Disable source", count: 2
+    assert_select "table.data-table button", text: "Withdraw reference", count: 1
+  end
+
   it "rejects duplicates, broken destinations and self references" do
     sign_in admin
     post admin_cross_references_path, params: form

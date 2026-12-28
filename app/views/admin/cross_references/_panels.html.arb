@@ -14,13 +14,13 @@ if assigns[:passage]
     render "admin/cross_references/form"
   end
 
-  panel "#{message(:title)} · #{assigns[:groups].size}" do
+  panel "#{message(:destinations)} · #{assigns[:groups].size}" do
     if assigns[:groups].empty?
       para message(:none)
     else
       table_for assigns[:groups].to_a do
         column(message(:target)) { |key, _| CrossReferences::Passage.parse(key).reference(assigns[:lang]) }
-        column(message(:sources)) { |_, links| render "admin/cross_references/links", links: links }
+        column(message(:relationship)) { |_, links| render "admin/cross_references/links", links: links }
       end
     end
   end

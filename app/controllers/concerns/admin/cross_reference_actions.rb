@@ -53,8 +53,8 @@ module Admin
 
     private
 
-    def message(key)
-      I18n.t("references.#{key}", locale: @lang)
+    def message(key, **options)
+      I18n.t("references.#{key}", locale: @lang, **options)
     end
 
     def select_edition

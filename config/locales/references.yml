@@ -20,11 +20,40 @@ es:
     approve: Publicar
     cancel: Cancelar
     reason: Motivo del cambio
-    confirm: ¿Retirar esta referencia de las ediciones donde se publica?
-    hide: Retirar
-    restore: Restaurar
-    sources: Procedencias e historial
-    inherited: Solo en este versículo
+    destinations: Pasajes relacionados
+    relationship: Relación y acciones
+    sources: Fuentes e historial
+    inherited: "Heredada de %{passage}"
+    categories:
+      RELATED: Pasaje relacionado
+      PARALLEL: Pasaje paralelo
+      THEMATIC: Tema en común
+      QUOTATION: Cita bíblica
+    origins:
+      STUDY_CITATION: Cita en una nota de estudio
+      STUDY_RELATION: Relaciones bíblicas
+      EDITORIAL: Referencia editorial
+      MANUAL: Añadida manualmente
+      BOOK_INTRO: Introducción del libro
+      CHAPTER_INTRO: Introducción del capítulo
+    changes:
+      create: Creación
+      edit: Edición
+      replace: Sustitución
+      hide: Retiro
+      restore: Restauración
+    reference:
+      hide: Retirar referencia
+      restore: Restaurar referencia
+      confirm: ¿Retirar la referencia a %{target} de todas las ediciones donde se publica?
+    source_only:
+      hide: Desactivar fuente
+      restore: Activar fuente
+      confirm: ¿Desactivar esta fuente? La referencia a %{target} solo se mostrará donde haya otra fuente válida.
+    verse_only:
+      hide: Ocultar en este versículo
+      restore: Mostrar en este versículo
+      confirm: ¿Ocultar la referencia a %{target} solo en este versículo?
     scope: Las relaciones manuales se comparten entre las Biblias en español compatibles. La edición seleccionada controla la vista previa.
     none: Aún no hay referencias.
     discard: ¿Descartar los cambios sin guardar?
@@ -52,11 +81,40 @@ en:
     approve: Publish
     cancel: Cancel
     reason: Reason for change
-    confirm: Withdraw this reference from the editions where it is published?
-    hide: Withdraw
-    restore: Restore
+    destinations: Related passages
+    relationship: Relationship and actions
     sources: Sources and history
-    inherited: Only for this verse
+    inherited: "Inherited from %{passage}"
+    categories:
+      RELATED: Related passage
+      PARALLEL: Parallel passage
+      THEMATIC: Shared theme
+      QUOTATION: Biblical quotation
+    origins:
+      STUDY_CITATION: Citation in a study note
+      STUDY_RELATION: Biblical connections
+      EDITORIAL: Editorial reference
+      MANUAL: Added manually
+      BOOK_INTRO: Book introduction
+      CHAPTER_INTRO: Chapter introduction
+    changes:
+      create: Created
+      edit: Edited
+      replace: Replaced
+      hide: Withdrawn
+      restore: Restored
+    reference:
+      hide: Withdraw reference
+      restore: Restore reference
+      confirm: Withdraw the reference to %{target} from all editions where it is published?
+    source_only:
+      hide: Disable source
+      restore: Enable source
+      confirm: Disable this source? The reference to %{target} will only appear where another valid source exists.
+    verse_only:
+      hide: Hide for this verse
+      restore: Show for this verse
+      confirm: Hide the reference to %{target} for this verse only?
     scope: Manual links are shared across compatible Spanish Bibles. The selected edition controls the preview.
     none: No references yet.
     discard: Discard unsaved changes?

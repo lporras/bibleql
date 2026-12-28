@@ -11,7 +11,7 @@
         data: { references_target: "citation", action: "input->references#suggest input->references#preview" } %>
     </label>
     <output data-references-target="preview" aria-live="polite"></output>
-    <label><%= message(:category) %><%= f.select :category, CrossReference::CATEGORIES, selected: @submitted ? params[:category] : @editing&.category %></label>
+    <label><%= message(:category) %><%= f.select :category, CrossReference::CATEGORIES.map { |code| [message("categories.#{code}"), code] }, selected: @submitted ? params[:category] : @editing&.category %></label>
     <% %w[es en].each do |locale| %>
       <% label = @editing&.labels&.find { |item| item.locale == locale } %>
       <div class="flex flex-wrap items-center gap-3">
