@@ -1,0 +1,33 @@
+<p><%= message(:scope) %></p>
+<details class="mt-4" <%= "open" if @editing || @submitted || @groups.empty? %>>
+  <summary class="cursor-pointer font-semibold">＋ <%= message(@editing ? :edit : :add) %></summary>
+  <%= form_with url: @editing ? admin_cross_reference_path(@editing) : admin_cross_references_path,
+      class: "formtastic grid gap-4 mt-4", method: @editing ? :patch : :post, data: { references_target: "editor", action: "input->references#dirty" } do |f| %>
+    <% @selection.each do |key, value| %><%= hidden_field_tag key, value %><% end %>
+    <%= hidden_field_tag :lock_version, @submitted ? params[:lock_version] : @editing&.lock_version %>
+    <label><%= message(:target) %>
+      <%= f.text_field :target, required: true, maxlength: 90, placeholder: "Romanos 4:1-5", list: "books", autocomplete: "off",
+        value: @submitted ? params[:target] : @editing&.target,
+        data: { references_target: "citation", action: "input->references#suggest input->references#preview" } %>
+    </label>
+    <output data-references-target="preview" aria-live="polite"></output>
+    <label><%= message(:category) %><%= f.select :category, CrossReference::CATEGORIES, selected: @submitted ? params[:category] : @editing&.category %></label>
+    <% %w[es en].each do |locale| %>
+      <% label = @editing&.labels&.find { |item| item.locale == locale } %>
+      <div class="flex flex-wrap items-center gap-3">
+        <label><%= locale == "es" ? "Descripción" : "Description" %>
+          <%= f.text_field locale, maxlength: 250, value: @submitted ? params[locale] : label&.description %>
+        </label>
+        <label><%= check_box_tag "approve_#{locale}", "1", @submitted ? params["approve_#{locale}"] == "1" : label&.approved %> <%= message(:approve) %> <%= locale.upcase %></label>
+      </div>
+    <% end %>
+    <% if @editing && @editing.evidences.none? { |e| e.dataset == "bibleql" } %>
+      <label><%= check_box_tag :manual, "1" %> <%= message(:manual) %></label>
+    <% end %>
+    <%= f.text_field :reason, placeholder: message(:reason), value: params[:reason], maxlength: 300 %>
+    <div class="flex items-center gap-3">
+      <%= f.submit message(:save) %>
+      <%= link_to message(:cancel), admin_cross_references_path(@selection), data: { action: "references#cancel" } %>
+    </div>
+  <% end %>
+</details>

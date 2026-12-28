@@ -1,13 +1,13 @@
 Rails.application.routes.draw do
   devise_for :admin_users, ActiveAdmin::Devise.config
+  ActiveAdmin.routes(self)
   namespace :admin do
-    resources :cross_references, only: [ :index, :create, :update, :destroy ] do
+    resources :cross_references, only: [ :create, :update, :destroy ] do
       get :preview, on: :collection
       get :suggestions, on: :collection
       post :restore, on: :member
     end
   end
-  ActiveAdmin.routes(self)
   if Rails.env.development?
     mount GraphiQL::Rails::Engine, at: "/graphiql", graphql_path: "/graphql"
   end

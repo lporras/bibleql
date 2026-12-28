@@ -1,0 +1,27 @@
+panel message(:source) do
+  div class: "flex justify-between items-center gap-4" do
+    render "admin/cross_references/picker"
+    language = assigns[:lang] == "es" ? "en" : "es"
+    a language == "en" ? "English" : "Español",
+      href: admin_cross_references_path((assigns[:selection] || {}).merge(lang: language)),
+      class: "action-item-button", "data-turbo": "false"
+  end
+end
+
+if assigns[:passage]
+  panel assigns[:passage].reference(assigns[:lang]) do
+    para assigns[:text], class: "mb-2"
+    render "admin/cross_references/form"
+  end
+
+  panel "#{message(:title)} · #{assigns[:groups].size}" do
+    if assigns[:groups].empty?
+      para message(:none)
+    else
+      table_for assigns[:groups].to_a do
+        column(message(:target)) { |key, _| CrossReferences::Passage.parse(key).reference(assigns[:lang]) }
+        column(message(:sources)) { |_, links| render "admin/cross_references/links", links: links }
+      end
+    end
+  end
+end

@@ -1,0 +1,35 @@
+<% links.each do |link| %>
+  <div class="grid gap-2 mb-2">
+    <% inherited = link.source != @source %>
+    <% hidden = link.hidden || link.excluded_sources.include?(@source) %>
+    <% values = @selection.merge(lock_version: link.lock_version) %>
+    <div class="flex flex-wrap items-center gap-3">
+      <span><%= link.source %> · <%= link.category %></span>
+      <% unless inherited %>
+        <%= link_to message(:edit), admin_cross_references_path(@selection.merge(edit: link.id)) %>
+      <% end %>
+      <% unless inherited && link.hidden %>
+        <%= render "admin/cross_references/visibility", link: link, values: values, hidden: hidden %>
+      <% end %>
+      <% if inherited %><small><%= message(:inherited) %></small><% end %>
+    </div>
+    <% unless !hidden && link.evidences.any? { |e| e.active && !e.hidden && CrossReferenceEvidence.datasets(@translation).include?(e.dataset) } %>
+      <small><%= message(:restricted) %></small>
+    <% end %>
+    <% link.labels.each do |label| %><p><%= label.locale.upcase %> · <%= label.description %> <%= "✓" if label.approved %></p><% end %>
+    <details>
+      <summary class="cursor-pointer font-semibold"><%= message(:sources) %></summary>
+      <% link.evidences.select(&:active).each do |evidence| %>
+        <div class="flex flex-wrap items-center gap-3">
+          <%= evidence.dataset %> · <%= evidence.origin %> <%= evidence.hint %>
+          <% unless inherited %>
+            <%= render "admin/cross_references/visibility", link: link, values: values.merge(evidence: evidence.id), hidden: evidence.hidden %>
+          <% end %>
+        </div>
+      <% end %>
+      <% link.edits.sort_by(&:id).reverse_each do |edit| %>
+        <p><%= edit.created_at.to_fs(:short) %> · #<%= edit.admin_user_id %> · <%= edit.action %> · <%= edit.details["reason"] %></p>
+      <% end %>
+    </details>
+  </div>
+<% end %>

@@ -1,6 +1,6 @@
 <% if hidden %>
-  <%= button_to message(:restore), restore_admin_cross_reference_path(link), params: values %>
+  <%= button_to message(:restore), restore_admin_cross_reference_path(link), class: "action-item-button", params: values %>
 <% else %>
-  <%= button_to message(:hide), admin_cross_reference_path(link), method: :delete, params: values,
+  <%= button_to message(:hide), admin_cross_reference_path(link), method: :delete, class: "action-item-button", params: values,
     form: { data: { turbo_confirm: "#{message(:confirm)} #{link.source} → #{link.target}" } } %>
 <% end %>

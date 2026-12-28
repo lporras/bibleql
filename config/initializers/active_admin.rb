@@ -207,11 +207,6 @@ ActiveAdmin.setup do |config|
   #     end
   #   end
 
-  config.namespace :admin do |admin|
-    admin.build_menu :default do |menu|
-      menu.add label: "Cross-references", url: "/admin/cross_references", priority: 4
-    end
-  end
   # == Download Links
   #
   # You can disable download links on resource listing pages,
@@ -278,3 +273,8 @@ ActiveAdmin.setup do |config|
   #
   # config.order_clause = MyOrderClause
 end
+
+ActiveAdmin.importmap.pin "@hotwired/turbo-rails", to: "turbo.min.js", preload: false
+ActiveAdmin.importmap.pin "@hotwired/stimulus", to: "stimulus.min.js", preload: false
+ActiveAdmin.importmap.pin "controllers/references_controller", preload: false
+ActiveAdmin.importmap.pin "reference_editor", preload: false

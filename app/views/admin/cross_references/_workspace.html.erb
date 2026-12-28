@@ -1,0 +1,9 @@
+<%= javascript_import_module_tag "reference_editor" %>
+<%= turbo_frame_tag "references", class: "block", data: { turbo: true, turbo_action: "advance" } do %>
+  <div data-controller="references" lang="<%= @lang %>"
+       data-references-preview-value="<%= preview_admin_cross_references_path %>"
+       data-references-suggestions-value="<%= suggestions_admin_cross_references_path %>"
+       data-references-discard-value="<%= message(:discard) %>">
+    <%= render "admin/cross_references/panels" %>
+  </div>
+<% end %>

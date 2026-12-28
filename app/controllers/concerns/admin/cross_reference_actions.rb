@@ -1,15 +1,18 @@
 module Admin
-  class CrossReferencesController < ApplicationController
-    before_action :authenticate_admin_user!
-    before_action :setup
-    rescue_from CrossReferences::Editor::Invalid, with: :invalid
-    rescue_from ActiveRecord::RecordInvalid do
-      invalid(CrossReferences::Editor::Invalid.new("invalid_form"))
-    end
-    rescue_from ActiveRecord::RecordNotUnique, with: :duplicate
+  module CrossReferenceActions
+    extend ActiveSupport::Concern
 
-    def index
-      load_rows
+    included do
+      before_action :select_edition
+      before_action :select_source, except: :suggestions
+      before_action :load_rows, only: :index
+      helper_method :message
+
+      rescue_from CrossReferences::Editor::Invalid, with: :invalid
+      rescue_from ActiveRecord::RecordInvalid do
+        invalid(CrossReferences::Editor::Invalid.new("invalid_form"))
+      end
+      rescue_from ActiveRecord::RecordNotUnique, with: :duplicate
     end
 
     def suggestions
@@ -53,9 +56,8 @@ module Admin
     def message(key)
       I18n.t("references.#{key}", locale: @lang)
     end
-    helper_method :message
 
-    def setup
+    def select_edition
       @lang = params[:lang] == "en" ? "en" : "es"
       @translations = Translation.where(language: "spa").order(:identifier)
       @translation = if params[:edition].present?
@@ -63,20 +65,24 @@ module Admin
       else
         @translations.find_by(identifier: "spa-ntbt") || @translations.first
       end
-      return render plain: message(:empty), status: :not_found unless @translation
-      return if action_name == "suggestions"
+      render plain: message(:empty), status: :not_found unless @translation
+    end
 
+    def select_source
       @catalog = CrossReferences::Catalog.new(@translation)
       @input = params.fetch(:source, "GEN 1:1").to_s
       @passage = CrossReferences::Passage.parse(@input)
-      unless @passage && @passage.start_chapter == @passage.end_chapter &&
-          @passage.start_verse == @passage.end_verse && @catalog.valid?(@passage)
+      unless single_verse? && @catalog.valid?(@passage)
         @passage = nil
         @error = message(:invalid)
-        return render :index, status: :unprocessable_content
+        return render "active_admin/page/index", status: :unprocessable_content
       end
       @source = @passage.reference
       @selection = { source: @source, edition: @translation.identifier, lang: @lang, include_book: params[:include_book] }
+    end
+
+    def single_verse?
+      @passage && @passage.start_chapter == @passage.end_chapter && @passage.start_verse == @passage.end_verse
     end
 
     def attributes
@@ -100,7 +106,6 @@ module Admin
       @text = preview_text(@passage)
       @groups = context.includes(:labels, :evidences, :edits).order(:target).group_by(&:target)
       @editing = direct.includes(:labels).find(params[:edit]) if params[:edit].present?
-      @names = CrossReferences::Passage::NAMES.fetch(@lang)
     end
 
     def preview_text(target)
@@ -120,7 +125,7 @@ module Admin
       @submitted = true
       params[:edit] = params[:id] if request.patch?
       load_rows
-      render :index, status: :unprocessable_content
+      render "active_admin/page/index", status: :unprocessable_content
     end
 
     def duplicate

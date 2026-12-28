@@ -26,12 +26,14 @@ RSpec.describe "Cross-reference administration", type: :request do
     sign_in admin
     get admin_cross_references_path, params: selection
     expect(response.body).to include('id="references"', "Referencias cruzadas")
+    expect(response.body).to include("data-test-page-header", 'import "reference_editor"')
+    assert_select("turbo-frame#references .panel form.formtastic")
     get preview_admin_cross_references_path, params: form.merge(lang: "en")
     expect(response.parsed_body["reference"]).to eq("Genesis 1:2")
     post admin_cross_references_path, params: form
     expect(response).to have_http_status(:see_other)
     follow_redirect!
-    expect(response.body).to include("Creación")
+    assert_select("turbo-frame#references table.data-table", text: /Creación/)
     row = CrossReference.sole
     expect(row.labels.where(approved: true).pluck(:locale)).to eq([ "es" ])
     edit = form.merge(lock_version: row.lock_version, es: "Revisión")
@@ -44,6 +46,17 @@ RSpec.describe "Cross-reference administration", type: :request do
     post restore_admin_cross_reference_path(row), params: selection.merge(lock_version: row.lock_version)
     expect(row.reload.hidden).to be(false)
     expect(row.edits.order(:id).pluck(:action)).to eq(%w[create edit hide restore])
+  end
+
+  it "keeps the editor available after a bad source and supports English suggestions" do
+    sign_in admin
+    get admin_cross_references_path, params: selection.merge(source: "bogus", lang: "en")
+    expect(response).to have_http_status(:unprocessable_content)
+    assert_select("turbo-frame#references [role=alert]")
+    assert_select("h2", text: "Cross-references")
+    assert_select("turbo-frame#references a", text: "Español")
+    get suggestions_admin_cross_references_path, params: { book: "Genesis" }
+    expect(response.parsed_body).to eq("1" => [ 1, 2, 3 ])
   end
 
   it "rejects duplicates, broken destinations and self references" do
