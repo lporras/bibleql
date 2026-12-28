@@ -14,12 +14,20 @@
     <label><%= message(:category) %><%= f.select :category, CrossReference::CATEGORIES.map { |code| [message("categories.#{code}"), code] }, selected: @submitted ? params[:category] : @editing&.category %></label>
     <% %w[es en].each do |locale| %>
       <% label = @editing&.labels&.find { |item| item.locale == locale } %>
+      <% description = @submitted ? params[locale] : label&.description %>
+      <% if locale == "es" && @note&.paragraphs.present? %>
+        <%= render "admin/cross_references/note", description: description %>
+      <% end %>
       <div class="flex flex-wrap items-center gap-3">
         <label><%= locale == "es" ? "Descripción" : "Description" %>
-          <%= f.text_field locale, maxlength: 250, value: @submitted ? params[locale] : label&.description %>
+          <%= f.text_field locale, maxlength: 250, value: description %>
         </label>
         <label><%= check_box_tag "approve_#{locale}", "1", @submitted ? params["approve_#{locale}"] == "1" : label&.approved %> <%= message(:approve) %> <%= locale.upcase %></label>
       </div>
+      <% if locale == "es" && (@note&.suggestion || label&.ntbt_only || params[:ntbt_only] == "1") %>
+        <%= hidden_field_tag :ntbt_only, "0", id: nil %>
+        <label><%= check_box_tag :ntbt_only, "1", @submitted ? params[:ntbt_only] == "1" : label&.ntbt_only %> <%= message(:ntbt_only) %></label>
+      <% end %>
     <% end %>
     <% if @editing && @editing.evidences.none? { |e| e.dataset == "bibleql" } %>
       <label><%= check_box_tag :manual, "1" %> <%= message(:manual) %></label>

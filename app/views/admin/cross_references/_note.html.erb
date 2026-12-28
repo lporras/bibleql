@@ -1,0 +1,15 @@
+<aside class="grid gap-2" aria-label="<%= message(:note_context) %>">
+  <strong><%= message(:note_context) %> · <%= @passage.reference(@lang) %></strong>
+  <% @note.paragraphs.each do |paragraph| %>
+    <blockquote lang="es"><%= paragraph %></blockquote>
+  <% end %>
+  <% if @note.suggestion && description.blank? %>
+    <div class="flex flex-wrap items-center gap-3">
+      <strong><%= message(:suggestion) %></strong>
+      <span lang="es"><%= @note.suggestion %></span>
+      <%= button_tag message(:use_suggestion), type: "button",
+        data: { references_target: "suggestion", action: "references#useSuggestion", references_text_param: @note.suggestion } %>
+    </div>
+    <small><%= message(:review_suggestion) %></small>
+  <% end %>
+</aside>

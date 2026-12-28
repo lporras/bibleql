@@ -1,6 +1,15 @@
 es:
   references:
     title: Referencias cruzadas
+    restricted_target: Borra la descripción de NTBT o redacta una propia antes de cambiar el destino.
+    draft: Borrador
+    approved: Aprobada
+    exclusive: (solo NTBT)
+    note_context: Nota de estudio NTBT
+    suggestion: Descripción sugerida
+    use_suggestion: Usar sugerencia
+    review_suggestion: La sugerencia se guarda como borrador hasta que marques Publicar ES y guardes los cambios.
+    ntbt_only: Reservar la descripción en español para NTBT. Desmarca esta opción solo si redactaste un texto propio independiente.
     manual: Confirmo una fuente propia e independiente de BibleQL para compartir este enlace.
     source: Versículo de origen
     edition: Vista previa
@@ -62,6 +71,15 @@ es:
 en:
   references:
     title: Cross-references
+    restricted_target: Remove the NTBT caption or write your own before changing the target.
+    draft: Draft
+    approved: Approved
+    exclusive: (NTBT only)
+    note_context: NTBT study note
+    suggestion: Suggested description
+    use_suggestion: Use suggestion
+    review_suggestion: The suggestion stays in draft until you select Publish ES and save.
+    ntbt_only: Restrict the Spanish description to NTBT. Clear this only for independently written text.
     manual: I confirm an independent BibleQL source for sharing this link.
     source: Source verse
     edition: Preview edition

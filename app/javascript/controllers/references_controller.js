@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["picker", "books", "editor", "citation", "preview"]
+  static targets = ["picker", "books", "editor", "citation", "preview", "suggestion"]
   static values = { preview: String, suggestions: String, discard: String }
 
   connect() {
@@ -25,8 +25,26 @@ export default class extends Controller {
     this.element.removeEventListener("submit", this.guard, true)
   }
 
-  dirty() { this.changed = true }
+  dirty() {
+    this.changed = true
+    if (this.hasSuggestionTarget) {
+      const fields = this.editorTarget.elements
+      this.suggestionTarget.disabled = Boolean(fields.es.value.trim()) || fields.target.value !== fields.target.defaultValue
+    }
+  }
   cancel() { this.changed = false }
+
+  useSuggestion({ params: { text } }) {
+    const form = this.editorTarget
+    const description = form.elements.es
+    if (description.value.trim() || form.elements.target.value !== form.elements.target.defaultValue) return
+
+    description.value = text
+    form.elements.approve_es.checked = false
+    form.querySelector("#ntbt_only").checked = true
+    description.focus()
+    this.dirty()
+  }
 
   async suggest({ target }) {
     this.suggestion?.abort()

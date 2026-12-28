@@ -19,7 +19,10 @@
     <% unless !hidden && link.evidences.any? { |e| e.active && !e.hidden && CrossReferenceEvidence.datasets(@translation).include?(e.dataset) } %>
       <small><%= message(:restricted) %></small>
     <% end %>
-    <% link.labels.each do |label| %><p><%= label.locale.upcase %> · <%= label.description %> <%= "✓" if label.approved %></p><% end %>
+    <% link.labels.each do |label| %>
+      <p><%= label.locale.upcase %> · <%= label.description %> · <%= message(label.approved ? :approved : :draft) %>
+        <%= message(:exclusive) if label.ntbt_only %></p>
+    <% end %>
     <details>
       <summary class="cursor-pointer font-semibold"><%= message(:sources) %></summary>
       <% sources = link.evidences.select(&:active) %>

@@ -42,13 +42,14 @@ module CrossReferences
       records = scope.joins(:evidences).where(hidden: false,
         cross_reference_evidences: { dataset: @datasets, active: true, hidden: false })
         .order(:source, :target, "cross_reference_evidences.origin")
-        .pluck(:id, :source, :target, :category, :excluded_sources, "cross_reference_evidences.origin", "cross_reference_evidences.hint")
+        .pluck(:id, :source, :target, :category, :excluded_sources, "cross_reference_evidences.origin", "cross_reference_evidences.hint",
+          "cross_reference_evidences.dataset")
       return [] if records.empty?
 
-      labels = CrossReferenceLabel.where(approved: true, cross_reference_id: records.map(&:first).uniq)
-        .pluck(:cross_reference_id, :locale, :description).group_by(&:first)
+      captions = CrossReferenceLabel.where(approved: true, cross_reference_id: records.map(&:first).uniq)
+      labels = captions.pluck(:cross_reference_id, :locale, :description, :ntbt_only).group_by(&:first)
       @catalog.preload(records.flat_map { |_, source, target| [ @mapping.local(source)&.first(3), @mapping.local(target)&.first(3) ] }.compact.uniq)
-      records.filter_map do |id, source, key, category, excluded, origin, hint|
+      records.filter_map do |id, source, key, category, excluded, origin, hint, dataset|
         source = @mapping.local(source)
         key = @mapping.local(key)
         next unless source && key && source != key
@@ -61,7 +62,11 @@ module CrossReferences
 
         result = { source: source, target: target, origin: origin, category: category, excluded: excluded }
         result["es"] = hint if @ntbt
-        labels[id]&.each { |_, locale, text| result[locale] = text }
+        labels[id]&.each do |_, locale, text, restricted|
+          next if restricted && (!@ntbt || dataset != "ntbt")
+
+          result[locale] = text
+        end
         result
       end
     end

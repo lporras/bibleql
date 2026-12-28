@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -147,6 +147,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000003) do
     t.boolean "approved", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "ntbt_only", default: false, null: false
     t.index ["cross_reference_id", "locale"], name: "index_cross_reference_labels_on_cross_reference_id_and_locale", unique: true
     t.index ["cross_reference_id"], name: "index_cross_reference_labels_on_cross_reference_id"
   end

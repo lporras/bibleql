@@ -112,6 +112,15 @@ Approve each caption independently to publish it. Only assert an independent Bib
 source when separately verified. Edits to the target retire the old link and create
 a manual one. Resolve duplicate targets by editing the existing row.
 
+When editing a study citation, the editor reads the matching paragraph from the
+installed Spanish NTBT study note. A unique section heading naming the destination
+book can be suggested for an empty Spanish caption. No new import is needed.
+**Use suggestion** fills the field and selects NTBT-only distribution. Save a draft
+or explicitly approve the Spanish text. A copied heading stays restricted to NTBT
+in both GraphQL and offline packages. Only clear the restriction for independently
+written text. The source paragraph is for editorial review and is never used as
+the cross-reference caption automatically.
+
 Withdraw a link to hide it, or expand its history to withdraw just one contributing
 origin. Withdrawing an inherited link applies to the selected verse. Restore reverses
 a withdrawal. A concurrent write requires a reload. Audit entries capture editor,

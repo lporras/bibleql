@@ -86,7 +86,7 @@ module Admin
     end
 
     def attributes
-      params.permit(:target, :category, :es, :en, :approve_es, :approve_en, :lock_version, :evidence, :reason, :manual)
+      params.permit(:target, :category, :es, :en, :approve_es, :approve_en, :ntbt_only, :lock_version, :evidence, :reason, :manual)
     end
 
     def editor
@@ -105,7 +105,12 @@ module Admin
     def load_rows
       @text = preview_text(@passage)
       @groups = context.includes(:labels, :evidences, :edits).order(:target).group_by(&:target)
-      @editing = direct.includes(:labels).find(params[:edit]) if params[:edit].present?
+      return if params[:edit].blank?
+
+      @editing = direct.includes(:labels, :evidences).find(params[:edit])
+      return if @submitted && CrossReferences::Passage.parse(params[:target])&.reference != @editing.target
+
+      @note = CrossReferences::NoteContext.for(@editing)
     end
 
     def preview_text(target)

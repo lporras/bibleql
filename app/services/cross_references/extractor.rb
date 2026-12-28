@@ -38,6 +38,23 @@ module CrossReferences
       @rows.map { |key, hint| [ *key, hint ] }
     end
 
+    def self.each_citation(prose)
+      normalized = Passage.normalize(prose.tr("–—", "--"))
+      normalized.scan(Passage::CITATION) do
+        match = Regexp.last_match
+        passage = Passage.from_match(match)
+        yield passage, match.begin(0)
+        next unless passage
+
+        # Only expand contiguous comma-separated verse numbers after a full citation.
+        offset = match.end(0)
+        while (part = /\G,\s*(\d{1,3}(?:-\d{1,3})?)(?![\d:]|\s+\p{L}+\s+\d+:)/.match(normalized, offset))
+          yield Passage.parse("#{passage.book_id} #{passage.end_chapter}:#{part[1]}"), offset
+          offset = part.end(0)
+        end
+      end
+    end
+
     private
 
     def text(html)
@@ -45,22 +62,11 @@ module CrossReferences
     end
 
     def extract(source, origin, prose)
-      normalized = Passage.normalize(prose.tr("–—", "--"))
-      normalized.scan(Passage::CITATION) do
-        match = Regexp.last_match
-        passage = Passage.from_match(match)
-        hint = if origin == "STUDY_RELATION" && match.begin(0).zero?
+      self.class.each_citation(prose) do |passage, offset|
+        hint = if origin == "STUDY_RELATION" && offset.zero?
           prose.squish.match(/\A.+?\d+:\d+(?:[-–—]\d+)?\s*:\s+(.{1,250})\z/)&.[](1)
         end
         record(source, origin, passage, hint)
-        next unless passage
-
-        # Only expand contiguous comma-separated verse numbers after a full citation.
-        offset = match.end(0)
-        while (part = /\G,\s*(\d{1,3}(?:-\d{1,3})?)(?![\d:]|\s+\p{L}+\s+\d+:)/.match(normalized, offset))
-          record(source, origin, Passage.parse("#{passage.book_id} #{passage.end_chapter}:#{part[1]}"))
-          offset = part.end(0)
-        end
       end
     end
 

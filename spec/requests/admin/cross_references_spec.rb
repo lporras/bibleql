@@ -76,6 +76,42 @@ RSpec.describe "Cross-reference administration", type: :request do
     assert_select "table.data-table button", text: "Withdraw reference", count: 1
   end
 
+  it "keeps the NTBT heading private until approved and scoped to its source" do
+    sign_in admin
+    title = "La creación en Génesis"
+    translation.verses.find_by!(verse_number: 1).update!(study_note_html: "<h3>#{title}</h3><p>Ver Génesis 1:2.</p>")
+    row = CrossReference.create!(source: "GEN 1:1", target: "GEN 1:2")
+    row.evidences.create!(origin: "STUDY_CITATION", dataset: "ntbt")
+    row.evidences.create!(origin: "MANUAL", dataset: "bibleql")
+    get admin_cross_references_path, params: selection.merge(edit: row.id)
+    assert_select "blockquote", text: "Ver Génesis 1:2."
+    assert_select "button", text: "Usar sugerencia"
+    expect(row.labels).to be_empty
+
+    lookup = CrossReferences::Lookup.new(translation)
+    draft = selection.merge(target: row.target, es: title, ntbt_only: "1")
+    patch admin_cross_reference_path(row), params: draft.merge(lock_version: row.lock_version)
+    expect(lookup.call(book: "GEN", chapter: 1, verse: 1).sole[:help_text]).to be_nil
+    expect(lookup.enum_for(:each_export_batch).first.pluck(4).compact).to be_empty
+    get admin_cross_references_path, params: selection.merge(edit: row.id)
+    assert_select "button", text: "Usar sugerencia", count: 0
+    assert_select "input[name=es][value=?]", title
+
+    patch admin_cross_reference_path(row), params: draft.merge(lock_version: row.reload.lock_version, approve_es: "1", ntbt_only: "0")
+    expect(row.labels.reload.sole.ntbt_only).to be(true)
+    expect(lookup.call(book: "GEN", chapter: 1, verse: 1).sole[:help_text]).to eq(title)
+    expect(lookup.enum_for(:each_export_batch).first.pluck(4).compact).to eq([ title ])
+    patch admin_cross_reference_path(row), params: draft.merge(target: "GEN 1:3", lock_version: row.reload.lock_version)
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(row.reload.hidden).to be(false)
+
+    other = create(:translation, identifier: "spa-other", language: "spa")
+    (1..2).each { |n| create(:verse, translation: other, book: book, verse_number: n) }
+    shared = CrossReferences::Lookup.new(other)
+    expect(shared.call(book: "GEN", chapter: 1, verse: 1).sole[:help_text]).to be_nil
+    expect(shared.enum_for(:each_export_batch).first.pluck(4).compact).to be_empty
+  end
+
   it "rejects duplicates, broken destinations and self references" do
     sign_in admin
     post admin_cross_references_path, params: form
